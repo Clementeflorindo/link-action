@@ -7,82 +7,53 @@
 <title>LINK ACTION</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
-
 body {
   margin: 0;
   padding: 20px;
   background: #101827;
   color: white;
   font-family: Arial, sans-serif;
+  text-align: center;
 }
 
 .container {
-  max-width: 550px;
+  max-width: 450px;
   margin: 30px auto;
   background: #1d293b;
   padding: 25px;
-  border-radius: 15px;
+  border-radius: 18px;
 }
 
-h1 {
-  color: #38bdf8;
-  text-align: center;
-}
+h1 { color: #38a5ff; }
 
-.subtitle {
-  text-align: center;
-  color: #aab7c8;
-}
-
-select, input, button {
+input, button {
   width: 100%;
-  padding: 13px;
-  margin-top: 12px;
-  border-radius: 8px;
+  box-sizing: border-box;
+  padding: 14px;
+  margin: 9px 0;
   border: 0;
-  font-size: 15px;
-}
-
-select, input {
-  background: #334155;
-  color: white;
+  border-radius: 9px;
+  font-size: 16px;
 }
 
 button {
-  background: #0284c7;
+  background: #1684ef;
   color: white;
-  cursor: pointer;
   font-weight: bold;
+  cursor: pointer;
 }
 
-button:hover {
-  background: #0369a1;
-}
-
-.command {
-  background: #334155;
+.action {
+  text-align: left;
   padding: 12px;
+  background: #29394f;
+  margin: 8px 0;
   border-radius: 8px;
-  margin-top: 10px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
 }
 
-.command button {
-  width: auto;
-  margin: 0;
-  background: #dc3545;
-}
-
-#result {
+#result a {
+  color: #38a5ff;
   overflow-wrap: anywhere;
-  color: #38bdf8;
-  margin-top: 15px;
 }
 </style>
 </head>
@@ -91,123 +62,173 @@ button:hover {
 
 <div class="container">
 
-<h1>LINK ACTION</h1>
+<h1>⚡ LINK ACTION</h1>
+<p>Cria e partilha os teus comandos Android.</p>
 
-<p class="subtitle">
-Painel de automação Android
-</p>
+<div id="creator">
 
-<h3>Criar sequência de comandos</h3>
+<h3>Adicionar instrução</h3>
 
-<label for="action">Selecionar comando:</label>
-
-<select id="action">
-<option value="flashlight">Lanterna</option>
-<option value="silent">Modo silencioso</option>
-<option value="lock">Bloquear ecrã</option>
-<option value="vibration">Vibração</option>
-<option value="delay">Aguardar 5 segundos</option>
-</select>
+<input id="command"
+placeholder="Ex: Ligar a lanterna">
 
 <button onclick="addCommand()">
-+ Adicionar comando
+ADICIONAR COMANDO
 </button>
 
-<h3>Minha sequência</h3>
-
-<div id="commands">
-<p>Ainda não existem comandos.</p>
-</div>
+<div id="commands"></div>
 
 <button onclick="generateLink()">
-Gerar link de automação
+GERAR LINK
 </button>
 
-<div id="result"></div>
+<p id="result"></p>
 
-<button id="copyButton" onclick="copyLink()" hidden>
-Copiar link
+</div>
+
+<div id="receiver" hidden>
+
+<h2>Sequência recebida</h2>
+
+<p>Os seguintes comandos foram encontrados:</p>
+
+<div id="receivedCommands"></div>
+
+<button onclick="executeSequence()">
+EXECUTAR SEQUÊNCIA
 </button>
 
-<p class="subtitle">
-LINK ACTION © 2027
-</p>
+<p id="status"></p>
+
+<button onclick="location.href = location.pathname">
+CRIAR NOVA SEQUÊNCIA
+</button>
+
+</div>
 
 </div>
 
 <script>
-let sequence = [];
 
-const names = {
-  flashlight: "Lanterna",
-  silent: "Modo silencioso",
-  lock: "Bloquear ecrã",
-  vibration: "Vibração",
-  delay: "Aguardar 5 segundos"
-};
+let commands = [];
 
-function addCommand() {
-  const action = document.getElementById("action").value;
+function renderCommands(container, list) {
+  container.innerHTML = "";
 
-  sequence.push(action);
-  renderCommands();
-}
-
-function renderCommands() {
-  const area = document.getElementById("commands");
-  area.innerHTML = "";
-
-  if (sequence.length === 0) {
-    area.textContent = "Ainda não existem comandos.";
-    return;
-  }
-
-  sequence.forEach((item, index) => {
-    const div = document.createElement("div");
-    div.className = "command";
-
-    const label = document.createElement("span");
-    label.textContent = (index + 1) + ". " + names[item];
-
-    const remove = document.createElement("button");
-    remove.textContent = "Remover";
-    remove.onclick = () => {
-      sequence.splice(index, 1);
-      renderCommands();
-    };
-
-    div.append(label, remove);
-    area.appendChild(div);
+  list.forEach((command, index) => {
+    const item = document.createElement("div");
+    item.className = "action";
+    item.textContent = (index + 1) + ". " + command;
+    container.appendChild(item);
   });
 }
 
+function addCommand() {
+  const input = document.getElementById("command");
+  const value = input.value.trim();
+
+  if (!value) return;
+
+  commands.push(value);
+
+  renderCommands(
+    document.getElementById("commands"),
+    commands
+  );
+
+  input.value = "";
+}
+
 function generateLink() {
-  if (sequence.length === 0) {
+  if (commands.length === 0) {
     alert("Adiciona pelo menos um comando.");
     return;
   }
 
-  const data = {
+  const sequence = {
     version: 1,
-    commands: sequence
+    commands: commands
   };
+
+  const data = encodeURIComponent(
+    JSON.stringify(sequence)
+  );
 
   const link = location.origin +
     location.pathname +
-    "#sequence=" +
-    encodeURIComponent(JSON.stringify(data));
+    "#sequence=" + data;
 
-  document.getElementById("result").textContent = link;
-  document.getElementById("copyButton").hidden = false;
+  const result = document.getElementById("result");
+  result.innerHTML = "";
+
+  const a = document.createElement("a");
+  a.href = link;
+  a.textContent = "ABRIR LINK DE AUTOMAÇÃO";
+
+  result.appendChild(a);
+
+  const copy = document.createElement("button");
+  copy.textContent = "COPIAR LINK";
+
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      copy.textContent = "LINK COPIADO!";
+    } catch {
+      alert("Não foi possível copiar automaticamente.");
+    }
+  };
+
+  result.appendChild(copy);
 }
 
-function copyLink() {
-  const link = document.getElementById("result").textContent;
+function loadSequence() {
+  const hash = location.hash;
 
-  navigator.clipboard.writeText(link)
-    .then(() => alert("Link copiado!"))
-    .catch(() => alert("Não foi possível copiar o link."));
+  if (!hash.startsWith("#sequence=")) return;
+
+  try {
+    const data = decodeURIComponent(
+      hash.substring("#sequence=".length)
+    );
+
+    const sequence = JSON.parse(data);
+
+    if (
+      sequence.version !== 1 ||
+      !Array.isArray(sequence.commands) ||
+      !sequence.commands.every(
+        command => typeof command === "string"
+      )
+    ) {
+      throw new Error("Sequência inválida");
+    }
+
+    commands = sequence.commands;
+
+    document.getElementById("creator").hidden = true;
+    document.getElementById("receiver").hidden = false;
+
+    renderCommands(
+      document.getElementById("receivedCommands"),
+      commands
+    );
+
+  } catch (error) {
+    alert("O link contém uma sequência inválida.");
+  }
 }
+
+function executeSequence() {
+  const status = document.getElementById("status");
+
+  status.textContent =
+    "Sequência recebida corretamente. " +
+    "A integração Android ainda precisa de ser configurada.";
+}
+
+loadSequence();
+
 </script>
 
 </body>
