@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LINK ACTION</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 25px;
+      background: #101827;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+    .container {
+      max-width: 450px;
+      margin: 40px auto;
+      background: #1d293b;
+      padding: 25px;
+      border-radius: 18px;
+    }
+    h1 { color: #38a5ff; }
+    input, button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 14px;
+      margin: 9px 0;
+      border: 0;
+      border-radius: 9px;
+      font-size: 16px;
+    }
+    button {
+      background: #1684ef;
+      color: white;
+      font-weight: bold;
+    }
+    .action {
+      text-align: left;
+      padding: 10px;
+      background: #29394f;
+      margin: 8px 0;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>⚡ LINK ACTION</h1>
+    <p>Cria e partilha os teus comandos Android.</p>
+
+    <h3>Adicionar instrução</h3>
+    <input id="command" placeholder="Ex: Ligar a lanterna">
+
+    <button onclick="addCommand()">Adicionar comando</button>
+
+    <div id="commands"></div>
+
+    <button onclick="generateLink()">GERAR LINK</button>
+
+    <p id="result"></p>
+  </div>
+
+  <script>
+    const commands = [];
+
+    function addCommand() {
+      const input = document.getElementById("command");
+      const value = input.value.trim();
+
+      if (!value) return;
+
+      commands.push(value);
+
+      const item = document.createElement("div");
+      item.className = "action";
+      item.textContent = "✓ " + value;
+
+      document.getElementById("commands").appendChild(item);
+      input.value = "";
+    }
+
+    function generateLink() {
+      if (commands.length === 0) {
+        alert("Adiciona pelo menos um comando.");
+        return;
+      }
+
+      const data = encodeURIComponent(JSON.stringify(commands));
+      const link = location.origin + location.pathname + "?actions=" + data;
+
+      document.getElementById("result").innerHTML = "";
+
+      const a = document.createElement("a");
+      a.href = link;
+      a.textContent = "Abrir link de ativação";
+      a.style.color = "#38a5ff";
+
+      document.getElementById("result").appendChild(a);
+
+      const copy = document.createElement("button");
+      copy.textContent = "COPIAR LINK";
+      copy.onclick = () => navigator.clipboard.writeText(link);
+      document.getElementById("result").appendChild(copy);
+    }
+  </script>
+</body>
+</html>
